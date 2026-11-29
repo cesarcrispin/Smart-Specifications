@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart Specifications — Recomendador de Celulares</title>
+    <style>
+      :root {
+        --bg-top: #071936;
+        --bg-mid: #0c3b75;
+        --bg-glow: #1b6ec2;
+        --surface: rgba(255, 255, 255, 0.96);
+        --surface-soft: #eef5ff;
+        --text: #0f172a;
+        --muted: #475569;
+        --border: #cbd5e1;
+        --accent: #0f4c81;
+        --accent-bright: #2563eb;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: system-ui, -apple-system, sans-serif;
+        color: var(--text);
+        background:
+          radial-gradient(circle at 80% 15%, rgba(56, 189, 248, 0.28), transparent 42%),
+          radial-gradient(circle at 15% 85%, rgba(37, 99, 235, 0.35), transparent 48%),
+          linear-gradient(135deg, var(--bg-top) 0%, var(--bg-mid) 52%, #09254d 100%);
+        padding: 1.5rem 1rem 3rem;
+        line-height: 1.45;
+      }
+      .shell {
+        max-width: 1040px;
+        margin: 0 auto;
+      }
+      .topbar {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        background: rgba(9, 32, 68, 0.72);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(147, 197, 253, 0.28);
+        border-radius: 14px;
+        padding: 0.85rem 1.2rem;
+        color: #f8fafc;
+        margin-bottom: 1rem;
+      }
+      .brand-title h1 {
+        margin: 0;
+        font-size: 1.25rem;
+        letter-spacing: -0.01em;
+      }
+      .brand-sub {
+        font-size: 0.78rem;
+        color: #bae6fd;
+      }
+      .notice {
+        background: rgba(255, 251, 235, 0.95);
+        border: 1px solid #fcd34d;
+        border-left: 4px solid #d97706;
+        border-radius: 10px;
+        padding: 0.7rem 1rem;
+        margin-bottom: 1rem;
+        font-size: 0.86rem;
+      }
+      .panel {
+        background: var(--surface);
+        border: 1px solid rgba(191, 219, 254, 0.6);
+        border-radius: 16px;
+        padding: 1.35rem;
+        box-shadow: 0 14px 34px rgba(3, 15, 36, 0.35);
+      }
+      .top-row {
+        display: grid;
+        grid-template-columns: 1.3fr 0.7fr;
+        gap: 1.25rem;
+        align-items: start;
+        margin-bottom: 1.1rem;
+      }
+      @media (max-width: 760px) {
+        .top-row { grid-template-columns: 1fr; }
+      }
+      input[type="number"], select {
+        width: 100%;
+        padding: 0.58rem 0.75rem;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        font-size: 0.95rem;
+        background: #fff;
+      }
+      .presets {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        margin-top: 0.55rem;
+      }
+      .preset-btn {
+        background: var(--surface-soft);
+        color: var(--accent);
+        border: 1px solid #93c5fd;
+        border-radius: 999px;
+        padding: 0.28rem 0.7rem;
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .preset-btn:hover { background: #dbeafe; }
+      .brand-side-box {
+        background: linear-gradient(145deg, #eff6ff, #dbeafe);
+        border: 1px solid #93c5fd;
+        border-radius: 12px;
+        padding: 0.9rem 1rem;
+      }
+      .brand-side-box p {
+        margin: 0.3rem 0 0;
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+      .activity-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 0.55rem;
+        margin-top: 0.45rem;
+      }
+      .activity-btn {
+        text-align: left;
+        padding: 0.65rem 0.8rem;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: #f8fafc;
+        cursor: pointer;
+        font-size: 0.88rem;
+        transition: all 0.15s ease;
+      }
+      .activity-btn strong { display: block; color: var(--text); }
+      .activity-btn span { font-size: 0.78rem; color: var(--muted); }
+      .activity-btn.active {
+        background: var(--surface-soft);
+        border-color: var(--accent-bright);
+        box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+      }
+      .activity-desc {
+        margin-top: 0.55rem;
+        font-size: 0.85rem;
+        color: var(--accent);
+        background: var(--surface-soft);
+        border: 1px solid #bfdbfe;
+        padding: 0.55rem 0.8rem;
+        border-radius: 8px;
+      }
+      .priorities {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 0.5rem;
+        margin-top: 0.4rem;
+      }
+      .prio-chip {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.5rem 0.7rem;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 0.9rem;
+        background: #f8fafc;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        align-items: center;
+        justify-content: space-between;
+        border-top: 1px solid #e2e8f0;
+        padding-top: 1rem;
+        margin-top: 0.8rem;
+      }
+      .btn-primary {
+        background: linear-gradient(135deg, #1d4ed8, #0f4c81);
+        color: #fff;
+        border: none;
+        border-radius: 9px;
+        padding: 0.65rem 1.25rem;
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .summary-bar {
+        margin-top: 1.15rem;
+        padding: 0.9rem 1.1rem;
+        border-radius: 12px;
+        background: var(--surface);
+        border: 1px solid rgba(191, 219, 254, 0.7);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.9rem;
+      }
+      .weights-pill {
+        background: var(--surface-soft);
+        color: var(--accent);
+        border: 1px solid #bfdbfe;
+        padding: 0.3rem 0.7rem;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 600;
+      }
+      .error {
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        color: #991b1b;
+        padding: 0.85rem 1rem;
+        border-radius: 10px;
+        font-weight: 600;
+        margin-top: 1rem;
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        padding: 1.1rem 1.25rem;
+        margin-top: 0.9rem;
+        box-shadow: 0 6px 18px rgba(3, 15, 36, 0.16);
+      }
+      .card.top-pick {
+        border-color: var(--accent-bright);
+        box-shadow: 0 8px 24px rgba(29, 78, 216, 0.22);
+      }
+      .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 1rem;
+        flex-wrap: wrap;
+      }
+      .badge {
+        display: inline-block;
+        background: var(--accent-bright);
+        color: #fff;
+        font-size: 0.75rem;
+        font-weight: 700;
+        padding: 0.16rem 0.55rem;
+        border-radius: 999px;
+        margin-right: 0.4rem;
+      }
+      .specs {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+        gap: 0.6rem;
+        margin-top: 0.85rem;
+        padding-top: 0.75rem;
+        border-top: 1px dashed #cbd5e1;
+        font-size: 0.9rem;
+      }
+      .spec-box {
+        background: #f8fafc;
+        padding: 0.48rem 0.68rem;
+        border-radius: 8px;
+      }
+      .spec-box.highlight {
+        background: var(--surface-soft);
+        border: 1px solid #93c5fd;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <div class="topbar">
+        <div class="brand-title">
+          <h1>Smart Specifications</h1>
+          <div class="brand-sub">Recomendador analítico · Presupuesto en COP y actividades</div>
+        </div>
+      </div>
+
+      <div class="notice" role="note">
+        <strong>Nota de referencia:</strong> Los precios corresponden a valores de lanzamiento convertidos a COP con tasa fija de $3.630,89 por USD (TRM del 27/11/2026). No representan precios actuales de tiendas ni incluyen enlaces de compra[cite: 1].
+      </div>
+
+      <form id="rec-form" class="panel">
+        <div class="top-row">
+          <div>
+            <label for="budget"><strong>1. Presupuesto máximo (COP):</strong></label>
+            <input id="budget" name="budget" type="number" step="1" min="1" placeholder="Ej. 2000000" style="margin-top: 0.35rem;" />
+            <div class="presets">
+              <button type="button" class="preset-btn" data-budget="1000000">$1.000.000</button>
+              <button type="button" class="preset-btn" data-budget="2000000">$2.000.000</button>
+              <button type="button" class="preset-btn" data-budget="3000000">$3.000.000</button>
+              <button type="button" class="preset-btn" data-budget="4000000">$4.000.000</button>
+            </div>
+          </div>
+
+          <div class="brand-side-box">
+            <label for="brand-filter"><strong>Filtrar por marca (opcional):</strong></label>
+            <select id="brand-filter" style="margin-top: 0.35rem;">
+              <option value="">Todas las marcas</option>
+            </select>
+            <p>Limita los resultados a un fabricante específico dentro de tu presupuesto.</p>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 0.85rem;">
+          <strong>2. ¿Qué actividad principal planeas hacer con el celular?</strong>
+          <div class="activity-grid" id="activity-grid">
+            <button type="button" class="activity-btn active" data-activity="">
+              <strong>Personalizado</strong>
+              <span>Elegir especificaciones</span>
+            </button>
+            <button type="button" class="activity-btn" data-activity="gaming">
+              <strong>Jugar (Gaming)</strong>
+              <span>Procesador + RAM</span>
+            </button>
+            <button type="button" class="activity-btn" data-activity="photography">
+              <strong>Fotografía</strong>
+              <span>Cámara + Pantalla</span>
+            </button>
+            <button type="button" class="activity-btn" data-activity="streaming">
+              <strong>Videos y series</strong>
+              <span>Pantalla + Batería</span>
+            </button>
+            <button type="button" class="activity-btn" data-activity="work">
+              <strong>Trabajo / Multitarea</strong>
+              <span>RAM + Procesador</span>
+            </button>
+            <button type="button" class="activity-btn" data-activity="daily">
+              <strong>Uso diario</strong>
+              <span>Batería + Fluidez</span>
+            </button>
+          </div>
+          <div id="activity-desc" class="activity-desc" hidden></div>
+        </div>
+
+        <div id="manual-priorities-box" style="margin-bottom: 0.75rem;">
+          <strong>Prioridades técnicas manuales (opcional):</strong>
+          <div class="priorities">
+            <label class="prio-chip"><input type="checkbox" name="prio" value="camaras" /> Cámaras (MP)</label>
+            <label class="prio-chip"><input type="checkbox" name="prio" value="bateria" /> Batería (mAh)</label>
+            <label class="prio-chip"><input type="checkbox" name="prio" value="ram" /> Memoria RAM (GB)</label>
+            <label class="prio-chip"><input type="checkbox" name="prio" value="pantalla" /> Pantalla (pulgadas)</label>
+            <label class="prio-chip"><input type="checkbox" name="prio" value="procesador" /> Procesador</label>
+          </div>
+        </div>
+
+        <div class="actions">
+          <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+            <button type="submit" class="btn-primary">Generar recomendación</button>
+            <label style="font-size: 0.9rem;">
+              Ordenar por:
+              <select id="sort-by" style="width: auto; margin-left: 0.35rem;">
+                <option value="score">Puntaje ponderado</option>
+                <option value="price_asc">Precio: menor a mayor</option>
+                <option value="price_desc">Precio: mayor a menor</option>
+              </select>
+            </label>
+          </div>
+          <span id="dataset-count" style="font-size: 0.85rem; color: var(--muted);"></span>
+        </div>
+      </form>
+
+      <div id="feedback" aria-live="polite"></div>
+      <div id="results"></div>
+    </div>
+
+    <script type="module" src="./src/app.js?v=4"></script>
+  </body>
+</html>
